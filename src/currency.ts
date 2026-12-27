@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 export type DisplayCurrency = 'USD' | 'LKR';
-type RateResponse = { result?: string; conversion_rates?: Record<string, number> };
+type RateResponse = { result?: string; conversion_rates?: Record<string, number>; stale?: boolean };
 
 export function useDisplayCurrency(baseCurrency: string) {
   const [currency, setCurrency] = useState<DisplayCurrency>(() =>
@@ -13,12 +13,12 @@ export function useDisplayCurrency(baseCurrency: string) {
   useEffect(() => {
     let active = true;
     const base = (baseCurrency || 'USD').toUpperCase();
-    const cacheKey = `aerozest_rates_${base}`;
+    const cacheKey = `aerozest_rates_v3_${base}`;
     const cached = localStorage.getItem(cacheKey);
     if (cached) {
       try {
         const parsed = JSON.parse(cached) as { savedAt: number; rates: Record<string, number> };
-        if (Date.now() - parsed.savedAt < 12 * 60 * 60 * 1000) {
+        if (Date.now() - parsed.savedAt < 24 * 60 * 60 * 1000) {
           setRates(parsed.rates);
           setRateUnavailable(false);
           return () => { active = false; };
@@ -26,7 +26,7 @@ export function useDisplayCurrency(baseCurrency: string) {
       } catch { /* refresh malformed cache */ }
     }
 
-    fetch(`https://open.er-api.com/v6/latest/${encodeURIComponent(base)}`)
+    fetch(`/api/exchange-rate?base=${encodeURIComponent(base)}`)
       .then((response) => {
         if (!response.ok) throw new Error('Exchange rate request failed');
         return response.json() as Promise<RateResponse>;
@@ -36,7 +36,8 @@ export function useDisplayCurrency(baseCurrency: string) {
         if (!active) return;
         setRates(data.conversion_rates);
         setRateUnavailable(false);
-        localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), rates: data.conversion_rates }));
+        const savedAt = data.stale ? Date.now() - 24 * 60 * 60 * 1000 + 5 * 60 * 1000 : Date.now();
+        localStorage.setItem(cacheKey, JSON.stringify({ savedAt, rates: data.conversion_rates }));
       })
       .catch(() => {
         if (active) setRateUnavailable(true);
