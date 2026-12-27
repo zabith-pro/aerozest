@@ -20,3 +20,11 @@
 @keyframes flight-search-travel{from{left:0;transform:translate(-25%,-50%) rotate(0deg)}to{left:100%;transform:translate(-75%,-50%) rotate(0deg)}}
 @keyframes flight-search-pulse{0%,80%,100%{opacity:.35;transform:scale(.75)}40%{opacity:1;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.search-flight-plane,.search-loading-shimmer i{animation:none}.search-flight-plane{left:calc(50% - 16px)}}
+
+.list-controls{display:flex;align-items:center;gap:12px}
+.currency-switch{display:flex;align-items:center;gap:2px;background:#edf3f1;border:1px solid #dfe9e6;border-radius:5px;padding:3px}
+.currency-switch button{border:0;background:transparent;color:#60757b;border-radius:3px;padding:5px 8px;font-size:10px;font-weight:700;cursor:pointer}
+.currency-switch button.active{background:#fff;color:#23887f;box-shadow:0 1px 3px #17334718}
+.rate-credit{font-size:8px;color:#71858b;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.detail-currency{margin-top:10px;width:max-content}
+@media(max-width:700px){.list-heading{align-items:flex-start;gap:9px;flex-direction:column}.list-controls{width:100%;justify-content:space-between;flex-wrap:wrap}}
