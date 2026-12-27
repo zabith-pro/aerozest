@@ -8,7 +8,7 @@ Responsive flight discovery and comparison frontend for Sri Lankan travellers. F
 npm install
 ```
 
-Create a free FX-Port sandbox account and a **read-only** key starting with `fxp_test_` from the [API dashboard](https://fx-port.com/dashboard/api). Put the key in `.env.local` as `FXP_KEY=fxp_test_...`. Keep it server-side; do not use a `VITE_` variable or commit the key.
+Create a free FX-Port sandbox account and a **read-only** key starting with `fxp_test_` from the [API dashboard](https://fx-port.com/dashboard/api). Put the key in `.env.local` as `FXP_KEY=fxp_test_...`. Put your ExchangeRate-API key there as `EXCHANGE_RATE_API_KEY=...`. Keep both keys server-side; do not use `VITE_` variables or commit the keys.
 
 Start both the API and frontend together:
 
@@ -29,7 +29,7 @@ Create a production build with `npm run build`; preview it with `npm run preview
 
 ## Environment
 
-The local API reads `FXP_KEY` from `.env.local`. The included integration only accepts FX-Port sandbox keys (`fxp_test_...`). Production deployment needs a server-side API host and a secure environment variable; Vite's static preview alone does not run the API server.
+The local API reads `FXP_KEY` and `EXCHANGE_RATE_API_KEY` from `.env.local`. The included FX-Port integration only accepts sandbox keys (`fxp_test_...`). On Render, add both keys as service environment variables. The exchange-rate key is used only by the server and is never sent to the browser. Exchange rates are cached for 24 hours in the shared API process and in each user's browser. If a refresh fails, the server serves the last rate and retries after five minutes; if no cached rate exists, the next request tries the provider again.
 
 ## Structure
 
